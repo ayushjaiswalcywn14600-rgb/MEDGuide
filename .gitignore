@@ -10,6 +10,7 @@ dist/
 build/
 coverage/
 .venv/
+.pytest_cache/
 uploads/
 *.log
 .expo/
