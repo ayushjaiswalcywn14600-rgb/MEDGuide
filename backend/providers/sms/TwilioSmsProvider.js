@@ -9,6 +9,13 @@ class TwilioSmsProvider {
   }
 
   async sendOtp(phone, otp) {
+    return this.sendSms(
+      phone,
+      `Your MEDGUIDE verification code is ${otp}. Valid for 5 minutes. Do not share this with anyone.`
+    );
+  }
+
+  async sendSms(phone, message) {
     if (!this.accountSid || !this.authToken || !this.fromNumber) {
       throw new Error("Twilio credentials (ACCOUNT_SID, AUTH_TOKEN, FROM_NUMBER) not configured");
     }
@@ -16,7 +23,7 @@ class TwilioSmsProvider {
     const postData = new URLSearchParams({
       To: phone.startsWith("+") ? phone : `+91${phone}`,
       From: this.fromNumber,
-      Body: `Your MEDGUIDE verification code is ${otp}. Valid for 5 minutes. Do not share this with anyone.`,
+      Body: message,
     }).toString();
 
     const auth = Buffer.from(`${this.accountSid}:${this.authToken}`).toString("base64");
