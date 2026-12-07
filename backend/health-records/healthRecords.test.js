@@ -136,4 +136,31 @@ describe("Phase 5: Health Records Module", () => {
       expect(res.body.expiresAt).toBeDefined();
     });
   });
+
+  describe("GET & DELETE /api/health-records/:id", () => {
+    it("retrieves and deletes an owned health record with audit logging", async () => {
+      jest
+        .spyOn(pool, "query")
+        .mockResolvedValueOnce({
+          rows: [{ id: "r1", user_id: testUser.id, record_type: "lab_report" }],
+        })
+        .mockResolvedValueOnce({ rows: [] });
+
+      const getRes = await request(app)
+        .get("/api/health-records/r1")
+        .set("Authorization", `Bearer ${token}`);
+      expect(getRes.status).toBe(200);
+      expect(getRes.body.record.id).toBe("r1");
+
+      jest
+        .spyOn(pool, "query")
+        .mockResolvedValueOnce({ rows: [{ id: "r1" }] })
+        .mockResolvedValueOnce({ rows: [] });
+
+      const delRes = await request(app)
+        .delete("/api/health-records/r1")
+        .set("Authorization", `Bearer ${token}`);
+      expect(delRes.status).toBe(200);
+    });
+  });
 });

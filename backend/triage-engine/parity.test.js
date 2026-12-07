@@ -29,4 +29,26 @@ describe("Triage Rule Parity & Non-Downgrade Safety (Node.js)", () => {
     expect(reconcileWithAiSuggestion(greenRule, TRIAGE.YELLOW).level).toBe(TRIAGE.YELLOW);
     expect(reconcileWithAiSuggestion(greenRule, TRIAGE.RED).level).toBe(TRIAGE.RED);
   });
+
+  test("covers skin_issue and allergy YELLOW thresholds cleanly", () => {
+    expect(
+      evaluateTriage({
+        condition: "skin_issue",
+        ageGroup: "adult_18_59y",
+        durationDays: 5,
+        severity: 4,
+        flags: [],
+      }).level
+    ).toBe(TRIAGE.YELLOW);
+
+    expect(
+      evaluateTriage({
+        condition: "allergy",
+        ageGroup: "adult_18_59y",
+        durationDays: 1,
+        severity: 5,
+        flags: [],
+      }).level
+    ).toBe(TRIAGE.YELLOW);
+  });
 });

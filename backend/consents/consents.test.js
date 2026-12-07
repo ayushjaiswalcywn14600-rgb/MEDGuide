@@ -122,4 +122,24 @@ describe("Consent Module (DPDP Act 2023 Compliance)", () => {
     expect(next).toHaveBeenCalled();
     expect(res.status).not.toHaveBeenCalled();
   });
+
+  test("GET /api/consents and GET /api/consents/history return consent statuses and trail", async () => {
+    jest.spyOn(pool, "query").mockResolvedValueOnce({
+      rows: [{ id: "c1", purpose: "symptom_analysis", granted: true }],
+    });
+    const listRes = await request(app)
+      .get("/api/consents")
+      .set("Authorization", `Bearer ${userToken}`);
+    expect(listRes.status).toBe(200);
+    expect(listRes.body.consents).toHaveLength(1);
+
+    jest.spyOn(pool, "query").mockResolvedValueOnce({
+      rows: [{ id: "c1", purpose: "symptom_analysis", granted: true }],
+    });
+    const histRes = await request(app)
+      .get("/api/consents/history")
+      .set("Authorization", `Bearer ${userToken}`);
+    expect(histRes.status).toBe(200);
+    expect(histRes.body.history).toHaveLength(1);
+  });
 });

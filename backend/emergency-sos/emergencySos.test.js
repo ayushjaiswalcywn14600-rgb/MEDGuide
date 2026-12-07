@@ -399,5 +399,22 @@ describe("Phase 6: Emergency SOS Protocol (Safety-Critical)", () => {
       expect(res.body.events).toHaveLength(1);
       expect(res.body.events[0].status).toBe("dispatched");
     });
+
+    it("lists and deletes emergency contacts", async () => {
+      jest.spyOn(pool, "query").mockResolvedValueOnce({
+        rows: [{ id: "c1", name: "Mom", phone: "+919876543210" }],
+      });
+      const listRes = await request(app)
+        .get("/api/emergency-sos/contacts")
+        .set("Authorization", `Bearer ${token}`);
+      expect(listRes.status).toBe(200);
+      expect(listRes.body.contacts).toHaveLength(1);
+
+      jest.spyOn(pool, "query").mockResolvedValueOnce({ rows: [{ id: "c1" }] });
+      const delRes = await request(app)
+        .delete("/api/emergency-sos/contacts/c1")
+        .set("Authorization", `Bearer ${token}`);
+      expect(delRes.status).toBe(200);
+    });
   });
 });

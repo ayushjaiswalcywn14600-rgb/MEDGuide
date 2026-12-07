@@ -107,4 +107,30 @@ describe("Symptom Intake Module", () => {
     expect(res.body.suggestedCondition).toBe("headache");
     expect(res.body.suggestedQuestionnaire).toBeDefined();
   });
+
+  test("GET /api/symptom-intake/sessions and /:id return user sessions", async () => {
+    jest.spyOn(pool, "query").mockResolvedValueOnce({
+      rows: [{ id: "s1", condition: "fever", triage_level: "GREEN" }],
+    });
+    const listRes = await request(app)
+      .get("/api/symptom-intake/sessions")
+      .set("Authorization", `Bearer ${userToken}`);
+    expect(listRes.status).toBe(200);
+    expect(listRes.body.sessions).toHaveLength(1);
+
+    jest.spyOn(pool, "query").mockResolvedValueOnce({
+      rows: [{ id: "s1", condition: "fever", triage_level: "GREEN" }],
+    });
+    const getRes = await request(app)
+      .get("/api/symptom-intake/sessions/s1")
+      .set("Authorization", `Bearer ${userToken}`);
+    expect(getRes.status).toBe(200);
+    expect(getRes.body.session.id).toBe("s1");
+
+    jest.spyOn(pool, "query").mockResolvedValueOnce({ rows: [] });
+    const missRes = await request(app)
+      .get("/api/symptom-intake/sessions/missing")
+      .set("Authorization", `Bearer ${userToken}`);
+    expect(missRes.status).toBe(404);
+  });
 });

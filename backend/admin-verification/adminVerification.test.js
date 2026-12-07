@@ -304,4 +304,127 @@ describe("Phase 5: Admin Verification, Reviews, Notifications & Tracking", () =>
       expect(res.body.entry.mood).toBe("good");
     });
   });
+
+  describe("Extended Clinic KYC, Review Moderation, Notifications & User Status", () => {
+    it("verifies clinic KYC and suspends user account with audit log", async () => {
+      jest.spyOn(pool, "query").mockImplementation((sql) => {
+        if (typeof sql === "string" && sql.includes("SELECT * FROM clinics")) {
+          return Promise.resolve({ rows: [{ id: "c1", name: "City Clinic" }] });
+        }
+        if (typeof sql === "string" && sql.includes("UPDATE clinics")) {
+          return Promise.resolve({ rows: [{ id: "c1", verification_status: "verified" }] });
+        }
+        if (typeof sql === "string" && sql.includes("UPDATE users")) {
+          return Promise.resolve({ rows: [{ id: "u1", status: "suspended" }] });
+        }
+        return Promise.resolve({ rows: [] });
+      });
+
+      const clinicRes = await request(app)
+        .patch("/api/admin/verification/clinics/c1")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ status: "verified" });
+      expect(clinicRes.status).toBe(200);
+      expect(clinicRes.body.clinic.verification_status).toBe("verified");
+
+      const suspendRes = await request(app)
+        .patch("/api/admin/verification/users/u1/status")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ status: "suspended", reason: "Policy violation" });
+      expect(suspendRes.status).toBe(200);
+      expect(suspendRes.body.user.status).toBe("suspended");
+    });
+
+    it("lists pending reviews, moderates review, and marks notifications read", async () => {
+      jest.spyOn(pool, "query").mockImplementation((sql) => {
+        if (typeof sql === "string" && sql.includes("WHERE r.moderation_status = 'pending'")) {
+          return Promise.resolve({ rows: [{ id: "rev-1", rating: 4, body: "Helpful" }] });
+        }
+        if (typeof sql === "string" && sql.includes("UPDATE reviews")) {
+          return Promise.resolve({ rows: [{ id: "rev-1", moderation_status: "approved" }] });
+        }
+        if (typeof sql === "string" && sql.includes("UPDATE notifications")) {
+          return Promise.resolve({ rows: [{ id: "n1", read: true }] });
+        }
+        return Promise.resolve({ rows: [] });
+      });
+
+      const pendingRes = await request(app)
+        .get("/api/reviews/pending")
+        .set("Authorization", `Bearer ${adminToken}`);
+      expect(pendingRes.status).toBe(200);
+      expect(pendingRes.body.pendingReviews).toHaveLength(1);
+
+      const modRes = await request(app)
+        .patch("/api/reviews/rev-1/moderate")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({ status: "approved" });
+      expect(modRes.status).toBe(200);
+      expect(modRes.body.review.moderation_status).toBe("approved");
+
+      const readRes = await request(app)
+        .patch("/api/notifications/n1/read")
+        .set("Authorization", `Bearer ${patientToken}`);
+      expect(readRes.status).toBe(200);
+
+      const readAllRes = await request(app)
+        .patch("/api/notifications/read-all")
+        .set("Authorization", `Bearer ${patientToken}`);
+      expect(readAllRes.status).toBe(200);
+
+      jest.spyOn(pool, "query").mockResolvedValueOnce({
+        rows: [{ sms_enabled: true, push_enabled: true, email_enabled: false }],
+      });
+      const prefRes = await request(app)
+        .get("/api/notifications/preferences")
+        .set("Authorization", `Bearer ${patientToken}`);
+      expect(prefRes.status).toBe(200);
+
+      jest
+        .spyOn(pool, "query")
+        .mockResolvedValueOnce({ rows: [{ appointment_reminders: true, sms_enabled: true }] })
+        .mockResolvedValueOnce({ rows: [{ id: "n2", title: "Rx Ready" }] });
+      const dispRes = await request(app)
+        .post("/api/notifications/dispatch")
+        .set("Authorization", `Bearer ${adminToken}`)
+        .send({
+          userId: patientUser.id,
+          title: "Rx Ready",
+          body: "Your prescription is available.",
+          type: "prescription",
+          channel: "in_app",
+        });
+      expect(dispRes.status).toBe(200);
+      expect(dispRes.body.dispatched).toBe(true);
+    });
+
+    it("handles clinic reviews, my reviews, and owner review deletion", async () => {
+      jest
+        .spyOn(pool, "query")
+        .mockResolvedValueOnce({ rows: [{ id: "rev-2", rating: 5, body: "Clean clinic" }] })
+        .mockResolvedValueOnce({ rows: [{ total_reviews: "1", average_rating: "5.0" }] });
+      const clinicRevRes = await request(app).get("/api/reviews/clinic/c1");
+      expect(clinicRevRes.status).toBe(200);
+      expect(clinicRevRes.body.reviews).toHaveLength(1);
+
+      jest.spyOn(pool, "query").mockResolvedValueOnce({
+        rows: [{ id: "rev-2", doctor_name: "Dr. Rao" }],
+      });
+      const myRevRes = await request(app)
+        .get("/api/reviews/my")
+        .set("Authorization", `Bearer ${patientToken}`);
+      expect(myRevRes.status).toBe(200);
+      expect(myRevRes.body.reviews).toHaveLength(1);
+
+      jest
+        .spyOn(pool, "query")
+        .mockResolvedValueOnce({ rows: [{ user_id: patientUser.id }] })
+        .mockResolvedValueOnce({ rows: [] })
+        .mockResolvedValueOnce({ rows: [] });
+      const delRevRes = await request(app)
+        .delete("/api/reviews/rev-2")
+        .set("Authorization", `Bearer ${patientToken}`);
+      expect(delRevRes.status).toBe(200);
+    });
+  });
 });

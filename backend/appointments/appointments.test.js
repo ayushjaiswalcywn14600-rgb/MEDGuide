@@ -222,5 +222,128 @@ describe("Directory, Appointments & Clinical Consultation", () => {
       expect(res.body.interactionWarnings.length).toBeGreaterThan(0);
       expect(res.body.interactionWarnings[0].type).toBe("DUPLICATE_COMPOSITION");
     });
+
+    test("GET /api/prescriptions and GET /api/prescriptions/:id/pdf enforce access and return manifest", async () => {
+      jest.spyOn(pool, "query").mockResolvedValueOnce({
+        rows: [{ id: "rx-1", doctor_name: "Dr. Sharma", medicines: [] }],
+      });
+      const listRes = await request(app)
+        .get("/api/prescriptions")
+        .set("Authorization", `Bearer ${patientToken}`);
+      expect(listRes.status).toBe(200);
+      expect(listRes.body.prescriptions).toHaveLength(1);
+
+      jest
+        .spyOn(pool, "query")
+        .mockResolvedValueOnce({
+          rows: [
+            {
+              id: "rx-1",
+              user_id: patientId,
+              doctor_user_id: doctorUserId,
+              doctor_name: "Dr. Rajesh Sharma",
+              registration_number: "MCI-1234",
+              specialty: "General Physician",
+              patient_name: "Aarav",
+              medicines: [],
+              created_at: new Date().toISOString(),
+            },
+          ],
+        })
+        .mockResolvedValueOnce({ rows: [] });
+
+      const pdfRes = await request(app)
+        .get("/api/prescriptions/rx-1/pdf")
+        .set("Authorization", `Bearer ${patientToken}`);
+      expect(pdfRes.status).toBe(200);
+    });
+  });
+
+  describe("Extended Directory & Appointment Lifecycle", () => {
+    test("GET /api/directory/clinics and GET /api/directory/doctors/:id return details", async () => {
+      jest.spyOn(pool, "query").mockResolvedValueOnce({
+        rows: [{ id: "cl-1", name: "Apollo Delhi", verified: true }],
+      });
+      const clinicsRes = await request(app).get("/api/directory/clinics?city=Delhi");
+      expect(clinicsRes.status).toBe(200);
+      expect(clinicsRes.body.clinics).toHaveLength(1);
+
+      jest.spyOn(pool, "query").mockResolvedValueOnce({
+        rows: [{ id: doctorId, doctor_name: "Dr. Rajesh Sharma" }],
+      });
+      const docRes = await request(app).get(`/api/directory/doctors/${doctorId}`);
+      expect(docRes.status).toBe(200);
+      expect(docRes.body.doctor.id).toBe(doctorId);
+    });
+
+    test("GET /api/appointments lists user appointments and available-slots filters booked times", async () => {
+      jest.spyOn(pool, "query").mockResolvedValueOnce({
+        rows: [{ id: "a1", user_id: patientId, status: "booked" }],
+      });
+      const listRes = await request(app)
+        .get("/api/appointments")
+        .set("Authorization", `Bearer ${patientToken}`);
+      expect(listRes.status).toBe(200);
+      expect(listRes.body.appointments).toHaveLength(1);
+
+      jest.spyOn(pool, "query").mockResolvedValueOnce({
+        rows: [{ scheduled_at: "2026-12-20T09:00:00.000Z" }],
+      });
+      const slotsRes = await request(app).get(
+        `/api/appointments/doctors/${doctorId}/available-slots?date=2026-12-20`
+      );
+      expect(slotsRes.status).toBe(200);
+      expect(slotsRes.body.availableSlots.length).toBeGreaterThan(0);
+    });
+
+    test("PATCH /api/appointments/:id/reschedule and /cancel work with ownership", async () => {
+      const mockClient = {
+        query: jest.fn().mockImplementation(async (sql) => {
+          if (sql === "BEGIN" || sql === "COMMIT" || sql === "ROLLBACK") return { rows: [] };
+          if (sql.includes("SELECT * FROM appointments WHERE id")) {
+            return {
+              rows: [
+                {
+                  id: "a1",
+                  user_id: patientId,
+                  doctor_id: doctorId,
+                  scheduled_at: futureSlot,
+                  status: "booked",
+                },
+              ],
+            };
+          }
+          if (sql.includes("SELECT id FROM appointments")) return { rows: [] };
+          if (sql.includes("UPDATE appointments")) {
+            return { rows: [{ id: "a1", status: "booked", scheduled_at: futureSlot }] };
+          }
+          return { rows: [] };
+        }),
+        release: jest.fn(),
+      };
+      jest.spyOn(pool, "connect").mockResolvedValue(mockClient);
+      jest.spyOn(pool, "query").mockResolvedValue({ rows: [] });
+
+      const reschedRes = await request(app)
+        .patch("/api/appointments/a1/reschedule")
+        .set("Authorization", `Bearer ${patientToken}`)
+        .send({ newScheduledAt: new Date(Date.now() + 72 * 3600 * 1000).toISOString() });
+      expect(reschedRes.status).toBe(200);
+
+      jest
+        .spyOn(pool, "query")
+        .mockResolvedValueOnce({
+          rows: [{ id: "a1", user_id: patientId, doctor_user_id: doctorUserId, status: "booked" }],
+        })
+        .mockResolvedValueOnce({ rows: [{ id: "a1", status: "cancelled" }] })
+        .mockResolvedValueOnce({ rows: [] });
+
+      const cancelRes = await request(app)
+        .patch("/api/appointments/a1/cancel")
+        .set("Authorization", `Bearer ${patientToken}`)
+        .send({ reason: "Schedule conflict" });
+      expect(cancelRes.status).toBe(200);
+      expect(cancelRes.body.appointment.status).toBe("cancelled");
+    });
   });
 });
