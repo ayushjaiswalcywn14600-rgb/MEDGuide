@@ -1,0 +1,524 @@
+[
+  {
+    "id": "uni-red-1",
+    "description": "Universal red flag: breathing difficulty",
+    "input": {
+      "condition": "cough_cold",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 4,
+      "flags": ["breathing_difficulty"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "uni-red-2",
+    "description": "Universal red flag: severe breathing difficulty",
+    "input": {
+      "condition": "allergy",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 4,
+      "flags": ["severe_breathing_difficulty"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "uni-red-3",
+    "description": "Universal red flag: unconsciousness",
+    "input": {
+      "condition": "fever",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 3,
+      "flags": ["unconsciousness"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "uni-red-4",
+    "description": "Universal red flag: chest pain",
+    "input": {
+      "condition": "stomach_pain",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 4,
+      "flags": ["chest_pain"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "uni-red-5",
+    "description": "Universal red flag: stroke symptoms",
+    "input": {
+      "condition": "headache",
+      "ageGroup": "senior_60plus",
+      "durationDays": 1,
+      "severity": 4,
+      "flags": ["stroke_symptoms"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "uni-red-6",
+    "description": "Universal red flag: severe bleeding",
+    "input": {
+      "condition": "minor_injury",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 0,
+      "severity": 3,
+      "flags": ["severe_bleeding"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "uni-red-7",
+    "description": "Universal red flag: suicidal intent",
+    "input": {
+      "condition": "stress_anxiety",
+      "ageGroup": "teen_13_17y",
+      "durationDays": 2,
+      "severity": 3,
+      "flags": ["suicidal_intent"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "uni-red-8",
+    "description": "Universal red flag: self harm intent",
+    "input": {
+      "condition": "stress_anxiety",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 2,
+      "flags": ["self_harm_intent"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "uni-red-9",
+    "description": "Universal red flag: seizure",
+    "input": {
+      "condition": "fever",
+      "ageGroup": "child_1_12y",
+      "durationDays": 1,
+      "severity": 4,
+      "flags": ["seizure"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "uni-red-10",
+    "description": "Universal red flag: severe allergic reaction",
+    "input": {
+      "condition": "skin_issue",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 3,
+      "flags": ["severe_allergic_reaction"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "uni-red-11",
+    "description": "Universal red flag: blue lips or face",
+    "input": {
+      "condition": "cough_cold",
+      "ageGroup": "child_1_12y",
+      "durationDays": 1,
+      "severity": 3,
+      "flags": ["blue_lips_or_face"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "uni-red-12",
+    "description": "Universal red flag: non-blanching rash",
+    "input": {
+      "condition": "skin_issue",
+      "ageGroup": "child_1_12y",
+      "durationDays": 1,
+      "severity": 3,
+      "flags": ["non_blanching_rash"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "fever-red-temp40",
+    "description": "Fever >= 40C triggers RED",
+    "input": {
+      "condition": "fever",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 3,
+      "temperatureC": 40.0,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "fever-red-infant",
+    "description": "Any fever in infant <3 months triggers RED",
+    "input": {
+      "condition": "fever",
+      "ageGroup": "infant_0_3m",
+      "durationDays": 1,
+      "severity": 2,
+      "temperatureC": 38.0,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "fever-red-child-prolonged",
+    "description": "Fever in child >=5 days and severity >=7 triggers RED",
+    "input": {
+      "condition": "fever",
+      "ageGroup": "child_1_12y",
+      "durationDays": 5,
+      "severity": 7,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "fever-yellow-chronic",
+    "description": "Mild short fever with chronic condition triggers YELLOW",
+    "input": {
+      "condition": "fever",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 3,
+      "temperatureC": 38.2,
+      "flags": [],
+      "chronicConditions": ["diabetes"],
+      "currentMedicines": []
+    },
+    "expectedLevel": "YELLOW"
+  },
+  {
+    "id": "fever-green-mild",
+    "description": "Mild 1-day fever <40C in healthy adult is GREEN",
+    "input": {
+      "condition": "fever",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 3,
+      "temperatureC": 38.1,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "GREEN"
+  },
+  {
+    "id": "headache-red-worst",
+    "description": "Worst headache of life triggers RED",
+    "input": {
+      "condition": "headache",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 5,
+      "flags": ["worst_headache_of_life"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "headache-yellow-duration",
+    "description": "Headache lasting 3+ days triggers YELLOW",
+    "input": {
+      "condition": "headache",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 3,
+      "severity": 4,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "YELLOW"
+  },
+  {
+    "id": "headache-green",
+    "description": "Mild headache <3 days is GREEN",
+    "input": {
+      "condition": "headache",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 4,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "GREEN"
+  },
+  {
+    "id": "cough-red-blood",
+    "description": "Coughing blood triggers RED",
+    "input": {
+      "condition": "cough_cold",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 2,
+      "severity": 5,
+      "flags": ["coughing_blood"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "cough-yellow-7d",
+    "description": "Cough lasting 7 days triggers YELLOW",
+    "input": {
+      "condition": "cough_cold",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 7,
+      "severity": 4,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "YELLOW"
+  },
+  {
+    "id": "stomach-red-pregnant",
+    "description": "Stomach pain during pregnancy triggers RED",
+    "input": {
+      "condition": "stomach_pain",
+      "ageGroup": "pregnant",
+      "durationDays": 1,
+      "severity": 3,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "stomach-red-acute-severe",
+    "description": "Acute severe stomach pain (severity >=8, <=1 day) triggers RED",
+    "input": {
+      "condition": "stomach_pain",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 8,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "stomach-yellow",
+    "description": "Moderate stomach pain 2 days triggers YELLOW",
+    "input": {
+      "condition": "stomach_pain",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 2,
+      "severity": 4,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "YELLOW"
+  },
+  {
+    "id": "vomiting-red-prolonged",
+    "description": "Vomiting >=2 days and severity >=7 triggers RED",
+    "input": {
+      "condition": "vomiting",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 2,
+      "severity": 7,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "vomiting-green",
+    "description": "Single mild vomiting episode <1 day is GREEN",
+    "input": {
+      "condition": "vomiting",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 0.5,
+      "severity": 3,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "GREEN"
+  },
+  {
+    "id": "diarrhea-red-infant",
+    "description": "Infant 3-12m with severe diarrhea >=6 triggers RED",
+    "input": {
+      "condition": "diarrhea",
+      "ageGroup": "infant_3_12m",
+      "durationDays": 1,
+      "severity": 6,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "diarrhea-yellow",
+    "description": "Adult diarrhea 2+ days triggers YELLOW",
+    "input": {
+      "condition": "diarrhea",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 2,
+      "severity": 4,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "YELLOW"
+  },
+  {
+    "id": "skin-red-spreading",
+    "description": "Rapidly spreading skin rash triggers RED",
+    "input": {
+      "condition": "skin_issue",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 4,
+      "flags": ["rapidly_spreading_rash"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "menstrual-red-soaking",
+    "description": "Soaking pad hourly triggers RED",
+    "input": {
+      "condition": "menstrual",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 5,
+      "flags": ["soaking_pad_hourly"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "menstrual-green",
+    "description": "Mild menstrual discomfort is GREEN",
+    "input": {
+      "condition": "menstrual",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 2,
+      "severity": 4,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "GREEN"
+  },
+  {
+    "id": "stress-red-psychosis",
+    "description": "Stress/anxiety with psychosis signs triggers RED",
+    "input": {
+      "condition": "stress_anxiety",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 3,
+      "severity": 5,
+      "flags": ["psychosis_signs"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "stress-yellow-14d",
+    "description": "Stress/anxiety lasting 14+ days triggers YELLOW",
+    "input": {
+      "condition": "stress_anxiety",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 14,
+      "severity": 4,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "YELLOW"
+  },
+  {
+    "id": "allergy-red-throat",
+    "description": "Allergy with throat tightness triggers RED",
+    "input": {
+      "condition": "allergy",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 4,
+      "flags": ["throat_tightness"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "injury-red-fracture",
+    "description": "Minor injury with suspected fracture deformity triggers RED",
+    "input": {
+      "condition": "minor_injury",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 0,
+      "severity": 5,
+      "flags": ["suspected_fracture_deformity"],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "RED"
+  },
+  {
+    "id": "injury-green-minor",
+    "description": "Low-severity minor scrape is GREEN",
+    "input": {
+      "condition": "minor_injury",
+      "ageGroup": "adult_18_59y",
+      "durationDays": 1,
+      "severity": 2,
+      "flags": [],
+      "chronicConditions": [],
+      "currentMedicines": []
+    },
+    "expectedLevel": "GREEN"
+  }
+]
