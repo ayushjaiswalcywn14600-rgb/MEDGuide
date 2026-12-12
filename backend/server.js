@@ -8,6 +8,7 @@ const rateLimit = require("express-rate-limit");
 const { ZodError } = require("zod");
 
 const authRoutes = require("./auth/routes");
+const consentRoutes = require("./consents/routes");
 const userRoutes = require("./users/routes");
 const familyRoutes = require("./family-profiles/routes");
 const symptomIntakeRoutes = require("./symptom-intake/routes");
@@ -19,6 +20,7 @@ const prescriptionRoutes = require("./prescriptions/routes");
 const pharmacyRoutes = require("./pharmacy-medicine/routes");
 const healthRecordRoutes = require("./health-records/routes");
 const emergencyRoutes = require("./emergency-sos/routes");
+const trackingRoutes = require("./daily-health-tracking/routes");
 const reviewRoutes = require("./reviews-testimonials/routes");
 const notificationRoutes = require("./notifications/routes");
 const adminVerificationRoutes = require("./admin-verification/routes");
@@ -96,6 +98,7 @@ app.get("/health", (_req, res) =>
 
 // Mount API route groups
 app.use("/api/auth", authRoutes);
+app.use("/api/consents", consentRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/family-profiles", familyRoutes);
 app.use("/api/symptom-intake", symptomIntakeRoutes);
@@ -107,6 +110,7 @@ app.use("/api/prescriptions", prescriptionRoutes);
 app.use("/api/pharmacy", pharmacyRoutes);
 app.use("/api/health-records", healthRecordRoutes);
 app.use("/api/emergency-sos", emergencyRoutes);
+app.use("/api/tracking", trackingRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/admin/verification", adminVerificationRoutes);

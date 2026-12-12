@@ -1,52 +1,34 @@
 # Data Protection & Consent — DPDP Act 2023 Alignment
 
-MEDGUIDE processes sensitive personal health data and must comply with
-India's Digital Personal Data Protection (DPDP) Act, 2023, which requires
-consent to be **clear, specific, informed, and revocable**.
-(Reference: https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf)
+> **[NEEDS LEGAL REVIEW]:** This implementation and policy mapping is structured for India's Digital Personal Data Protection (DPDP) Act, 2023 and must undergo formal legal review by qualified Indian privacy counsel prior to production release.
 
-## Consent design principles
+MEDGUIDE processes sensitive personal health data and complies with DPDP Act 2023 principles requiring consent to be **free, specific, informed, unconditional, unambiguous, and revocable**.
 
-- Consent is requested **per purpose**, not as one blanket checkbox —
-  e.g. separately for "analyze my symptoms," "use my history for future
-  recommendations," and "send me marketing messages."
-- Consent language is in the user's selected language, in plain terms —
-  no legal jargon buried in a long scroll.
-- Every consent event (grant or withdrawal) is timestamped, versioned against
-  the exact policy text shown, and written to `audit_logs` — see
-  `backend/shared/auditLog.js` and the `consents` table in `schema.sql`.
-- Withdrawing consent is as easy as granting it — a visible toggle in
-  Settings, not a support-ticket process.
-- Past history is used for personalized recommendations **only** after
-  explicit, separate opt-in — never bundled into general app usage consent.
+## Implemented DPDP Controls Mapping
 
-## User rights implemented in-product
+| DPDP Principle / Right                    | Implementation Location                                                                                                                          | Verification & Audit                                                                                                                                                                                                         |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Notice & Granular Purpose Consent**     | `GET /api/consents/policy-text`, `POST /api/consents`, `apps/web-app/components/ConsentModal.js`, `apps/mobile-app/src/screens/ConsentScreen.js` | Bilingual (`en`/`hi`) purpose-by-purpose consent (`symptom_analysis`, `history_personalization`, `health_records_storage`, `teleconsultation`, `notifications`); versioned in `consents` table.                              |
+| **Mandatory Pre-Processing Consent Gate** | `backend/shared/consentGate.js` (`requireConsent`)                                                                                               | Enforced on `POST /api/symptom-intake/sessions` and `POST /api/symptom-intake/free-text` (returns `403 CONSENT_REQUIRED` if missing or withdrawn).                                                                           |
+| **Easy Consent Withdrawal**               | `POST /api/consents/withdraw`, `GET /api/consents/history`                                                                                       | Withdrawal writes timestamped record and triggers `CONSENT_WITHDRAW` audit entry.                                                                                                                                            |
+| **Right to Access & Data Portability**    | `GET /api/users/export`, `GET /api/health-records/timeline`, `GET /api/tracking/export`                                                          | Structured JSON export covering user profile, family profiles, consents, symptom/triage history, records, and appointments (`DATA_EXPORT` audit-logged).                                                                     |
+| **Right to Correction**                   | `PATCH /api/users/profile`, `PATCH /api/family-profiles/:id`                                                                                     | Owner-scoped profile updates (`PROFILE_UPDATE` audit-logged).                                                                                                                                                                |
+| **Right to Erasure & Anonymization**      | `DELETE /api/users/account`, `DELETE /api/health-records/:id`                                                                                    | Initiates 30-day grace window, revokes refresh tokens & consents, and anonymizes PII (`full_name`, `phone`) while retaining non-identifying `audit_logs` rows for clinical/regulatory traceability (`[NEEDS LEGAL REVIEW]`). |
+| **Child / Caregiver Governance**          | `backend/family-profiles/routes.js`                                                                                                              | Strictly scoped to `managed_by_user_id = req.user.id`; verified by cross-user isolation tests (`familyProfiles.test.js`).                                                                                                    |
 
-| Right | Where |
-|---|---|
-| View my data | Health Records / Health Timeline screen |
-| Download my data | Export button on Health Records (JSON/PDF) |
-| Correct my data | Edit flows on profile, family profiles, and self-reported entries |
-| Delete my data | Delete button per record + full account deletion in Settings |
-| Withdraw consent | Consent toggles in Settings → Privacy |
+## Encryption & Storage Security
 
-## Encryption
+- **In transit:** TLS 1.2+ enforced at ingress/reverse proxy in deployment.
+- **At rest (Application Envelope):** `backend/health-records/routes.js` validates MIME/magic bytes (`scanFileHook`) and encrypts uploaded buffers with `AES-256-CBC` using cryptographic keys before storage (`[NEEDS LEGAL REVIEW]` / KMS key-rotation check recommended for production S3/MinIO SSE-KMS).
+- **Video Consultation Privacy:** `backend/video-consultation/routes.js` issues ephemeral WebRTC/Agora/Twilio tokens only within the appointment window with explicit consent and **never records or stores call audio/video media**.
 
-- **In transit:** TLS 1.2+ for all client-server and service-to-service traffic.
-- **At rest:** AES-256 encryption for the database and file storage (S3/Cloudinary).
-  Encryption is only meaningful if actually enabled and key-managed correctly —
-  verify KMS configuration before claiming "256-bit encryption" in marketing copy.
+## Append-Only Audit Trail
 
-## Data minimization
+`backend/shared/auditLog.js` + `backend/migrations/002_audit_logs_immutable_trigger.js` enforce database-level immutability (`UPDATE` and `DELETE` raise exceptions on `audit_logs`) for:
 
-- Raw uploaded files (images, voice notes, videos) are stored in object storage,
-  referenced by pointer (`raw_input_ref` / `file_ref`) in the database — not
-  duplicated across tables.
-- AI service calls receive only the data needed for the specific task
-  (e.g. translation doesn't need medical history).
-
-## Audit logging
-
-The following actions are always logged to the append-only `audit_logs` table:
-doctor verification decisions, health record access/export/deletion,
-prescription creation/modification, SOS trigger/cancel, and consent changes.
+- Logins (`LOGIN_OTP_VERIFIED`, `TOKEN_REFRESHED`, `LOGOUT`)
+- Consent grants and withdrawals (`CONSENT_GRANT`, `CONSENT_WITHDRAW`)
+- Doctor/clinic KYC verifications & rejections (`DOCTOR_VERIFIED`, `DOCTOR_REJECTED`, `CLINIC_VERIFIED`, `CLINIC_REJECTED`)
+- Health record uploads, views, shares, exports, and deletions (`HEALTH_RECORD_UPLOADED`, `HEALTH_RECORD_VIEWED`, `HEALTH_RECORD_SHARED`, `HEALTH_RECORD_DELETED`, `DATA_EXPORT`, `ACCOUNT_DELETE`)
+- Prescriptions (`PRESCRIPTION_CREATED`, `PRESCRIPTION_VIEWED`, `PRESCRIPTION_EXPORTED`)
+- Emergency SOS triggers, confirmations, cancellations, and auto-escalations (`SOS_TRIGGERED`, `SOS_CONFIRMED`, `SOS_CANCELLED`, `SOS_DISPATCHED`, `SOS_AUTO_ESCALATED`)
